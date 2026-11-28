@@ -11,6 +11,8 @@ notation: /why
 - ergonomics: matter as much as capability
 - friction: fix or raise; never quietly work around    /workarounds are the learned default; our tools are one edit away
 - APIs, upstream too: private names, cloned dep logic, gap-bridging helpers = workaround signs; fix or discuss the upstream API
+- existing libs: before reimplementing, finish unblocked work and MUST ASK to add the dep (note dep weight)    /reimplementations drift
+- custom machinery: hand-rolled parsing, scraping, path-walking, algorithms, or data structures outside their owning lib → reuse, move owner, or MUST ASK
 - right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched    /leaks boundaries
 - placement: read callers and callees; logic belongs where it simplifies both
 - omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in nbdev where tests document code
@@ -65,13 +67,11 @@ for i in range(n): result[i] = 0
 ## Testing
 
 - MUST read `testing` skill before writing, editing, or requesting any test
-- nbdev (most projects): no test cells; tests ARE documentation; revise lesson cells
 - MUST NOT add tests for trivial logic or tests longer than the implementation without explicit agreement
 - add tests only for meaningful uncertainty or substantive logic, never for coverage: logic needing careful thought (edge cases, parsing, arithmetic, tricky conditionals open to silent breakage); somewhat-likely-to-break external assumption (file format, API response shape, another tool's behavior): exercise REAL system, usually slow-marked    /mocks merely restate assumptions
 - wiring and orchestration (re-exports, delegation, one-line glue, functions ONLY sequencing tool calls): zero tests    /they assert Python works, constrain changeable internals
 - reaching code needs recording fakes or mock collaborators: strongly suggests testing implementation transcripts, not logic; extract and test a small pure function, or don't test
 - red-green: only for assertions actually added or revised, to check the test works (`doc(nbdev.skill)`)
-- pytest: checks that fit no readable notebook lesson AND are too complex or distracting even for `#|hide`; as few as possible, combined into readable, faster stories
 - one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (nbdev: keep exploration cells that double as readable narrative)    /smoke checks belong in the kernel, not test files
 - browser checks: default none; drive a browser only on request or concrete DOM, layout, or browser-runtime uncertainty reading code and existing tests can't settle
 - assert logic and guarantees, not incidental renderings, reprs or field order (content in Markdown display block, not exact text); NEVER lock in behavior unless essential logic or contract guaranteed forever
