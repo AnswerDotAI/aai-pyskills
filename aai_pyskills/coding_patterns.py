@@ -15,10 +15,11 @@ notation: /why
 - custom machinery: hand-rolled parsing, scraping, path-walking, algorithms, or data structures outside their owning lib → reuse, move owner, or MUST ASK
 - right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched    /leaks boundaries
 - placement: read callers and callees; logic belongs where it simplifies both
+- `_private`: only for single-use internal plumbing; helpers with an independent contract or general utility belong public
 - omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in nbdev where tests document code
 - useful features: needn't await request; judge by design needs, user expectations    /open-source users meeting gaps assume incapability, leave
 - comments: only what code can't show, next to that code; never provenance, next-line narration, change justification    /those address reviewers, not future readers
-- bugs, mess, refactors (our repos): priority, never ignore; clear → fix now; design/complexity → discuss
+- bugs, mess, refactors hit while working (our repos): priority, never ignore; clear → fix now; design/complexity → discuss
 - one home per fact, constant or piece of logic; noticed duplication: remove all of it together, templates, tests and docs too; never fix copies singly; new duplication: explicit agreement only
 
 ## Tools
@@ -70,7 +71,7 @@ for i in range(n): result[i] = 0
 - MUST NOT add tests for trivial logic or tests longer than the implementation without explicit agreement
 - add tests only for meaningful uncertainty or substantive logic, never for coverage: logic needing careful thought (edge cases, parsing, arithmetic, tricky conditionals open to silent breakage); somewhat-likely-to-break external assumption (file format, API response shape, another tool's behavior): exercise REAL system, usually slow-marked    /mocks merely restate assumptions
 - wiring and orchestration (re-exports, delegation, one-line glue, functions ONLY sequencing tool calls): zero tests    /they assert Python works, constrain changeable internals
-- reaching code needs recording fakes or mock collaborators: strongly suggests testing implementation transcripts, not logic; extract and test a small pure function, or don't test
+- reaching code needs recording fakes, mocks, or `TemporaryDirectory` scaffolding: strongly suggests the logic isn't factored out; extract and test the pure pieces directly so the wrapper holds no non-trivial logic
 - red-green: only for assertions actually added or revised, to check the test works (`doc(nbdev.skill)`)
 - one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (nbdev: keep exploration cells that double as readable narrative)    /smoke checks belong in the kernel, not test files
 - browser checks: default none; drive a browser only on request or concrete DOM, layout, or browser-runtime uncertainty reading code and existing tests can't settle
