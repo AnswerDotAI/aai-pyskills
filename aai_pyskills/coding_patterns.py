@@ -15,7 +15,7 @@ notation: /why
 - custom machinery: hand-rolled parsing, scraping, path-walking, algorithms, or data structures outside their owning lib → reuse, move owner, or MUST ASK
 - right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched    /leaks boundaries
 - placement: read callers and callees; logic belongs where it simplifies both
-- `_private`: only for single-use internal plumbing; helpers with an independent contract or general utility belong public
+- helpers: reusable contract → public; `_` or nested: caller-only plumbing
 - omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in nbdev where tests document code
 - useful features: needn't await request; judge by design needs, user expectations    /open-source users meeting gaps assume incapability, leave
 - comments: only what code can't show, next to that code; never provenance, next-line narration, change justification    /those address reviewers, not future readers

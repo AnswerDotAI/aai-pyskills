@@ -48,7 +48,7 @@ slopometer numbers tells as above. {new_tells} Use "you", imperative ("Run the t
 
 ## Doc types
 
-- Docstrings: line 1=what fn does (usually all); params/returns in docments; guarantees/edges/errors only if callers need; no signature echo.
+- Docstrings: line 1=what fn does (usually all); never hard-wrap prose (Python `"""..."""` or Rust `///`; single `\n` only for code, lists, tables, headings, doctests); params/returns in docments; guarantees/edges/errors only if callers need; no signature echo.
 - Comments: rare; only what code can't show, beside it (`coding_patterns`).
 - READMEs: docstring style; p1 (purpose+audience), install, minimal example; no history/sales; README/index/module=purpose+workflows, edges/errors in notebooks/docs; new section only if usage changes.
 - API/changelogs: 1 entry/behavior; reasons in design docs.
