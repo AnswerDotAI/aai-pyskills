@@ -54,22 +54,22 @@ verb|dyad|monad
 ## Wrong ⇒ right
 
 - `#/` and `#⁻` rebuild `Y`.
-- ⇒ `#/` rebuilds `Y`. So does `#⁻`, which lets Under change the runs.    /fact lost
+- ⇒ `#/` rebuilds `Y`. So does `#⁻`, which lets Under change the runs.
 - Never truncate with `| tail -20`.
-- ⇒ Never truncate with `| tail -20`: unseen output hides problems.    /reason lost
+- ⇒ Never truncate with `| tail -20`: unseen output hides problems.
 - `f 1ₓ` still narrows.
-- ⇒ `f 1ₓ`, literal arg, still narrows.    /qualifier lost
+- ⇒ `f 1ₓ`, literal arg, still narrows.
 - backwards compat: no shims
-- ⇒ backwards compat: clean break, nearly always    /judgement made absolute
+- ⇒ backwards compat: clean break, nearly always
 - A count takes the first items.
-- ⇒ `take` returns the first items.    /a count can't "take"
+- ⇒ `take` returns the first items.
 - Edit plausible → switch to `lnhashview_*`.
-- ⇒ Edit plausible → `lnhashview_*`.    /tokens, no fact
+- ⇒ Edit plausible → `lnhashview_*`.
 - docs don't answer, codex: dive into its source (open)
 - docs don't answer, Claude Code: changelog, What's New pages; investigate observed behavior directly
-- ⇒ beyond docs: codex source; Claude Code (no source): changelog, What's New, observation    /label repeated
+- ⇒ beyond docs: codex source; Claude Code (no source): changelog, What's New, observation
 - ws-setup      clones aai-ws; creates its `.venv`
-- ⇒ ws-setup: clones aai-ws; creates its `.venv`    /padded columns
+- ⇒ ws-setup: clones aai-ws; creates its `.venv`
 - user's clarifying question|objection
 - ⇒ user's clarifying question or objection    /`|`: 8 tokens; `or`: 7
 
@@ -77,9 +77,10 @@ verb|dyad|monad
 
 - line 1, required (skip in skills and pyskills: for LLMs by definition): "NB: this file is designed for an LLM reader, not a human. Add it to your LLM's context and ask it to explain." Markdown: under `# Name`
 - rows: `- label: fact`; several facts: `;`
+- `/why`: non-obvious reasons only; omit when self-evident
 - lists: `- ` on every line    /rendered Markdown joins unmarked lines into one paragraph
 - 3+ columns or a header: table, as Shakti example; empty corner cell: `| |a|b`
-- line breaks: none inside a paragraph, row or list item; display soft-wraps    /hard-wrapped: painful to use
+- line breaks: none inside a paragraph, row or list item; display soft-wraps
 - pyskill docstring: first paragraph = catalog description (all that's read preload); parameters, result fields: docments; `doc(pyskills.createskill)`
 - `llms.txt` under nbdev: auto-generated
 - second pass, required: strip instruction glue after drafting — verbs/prohibitions (`run`, `use`, `don't`, `declare every`), padded lists (`Python, CLI, or integration tests` → `testing`), repeated prefixes (`{vp,pnpm,npm} install`), articles, filler prepositions    /first pass stops halfway

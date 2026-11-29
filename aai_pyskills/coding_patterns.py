@@ -7,13 +7,13 @@ notation: /why
 
 ## Design
 
-- improving a tool > finishing one task    /helps future tasks, sessions, team
+- improving a tool > finishing one task
 - ergonomics: matter as much as capability
 - friction: fix or raise; never quietly work around    /workarounds are the learned default; our tools are one edit away
 - APIs, upstream too: private names, cloned dep logic, gap-bridging helpers = workaround signs; fix or discuss the upstream API
-- existing libs: before reimplementing, finish unblocked work and MUST ASK to add the dep (note dep weight)    /reimplementations drift
+- existing libs: before reimplementing, finish unblocked work and MUST ASK to add the dep (note dep weight)
 - custom machinery: hand-rolled parsing, scraping, path-walking, algorithms, or data structures outside their owning lib → reuse, move owner, or MUST ASK
-- right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched    /leaks boundaries
+- right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched
 - placement: read callers and callees; logic belongs where it simplifies both
 - helpers: reusable contract → public; `_` or nested: caller-only plumbing
 - omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in nbdev where tests document code
@@ -24,7 +24,7 @@ notation: /why
 
 ## Tools
 
-- defaults (CLI flags, Python arguments, tool options): trust unless a task requirement can't otherwise be met; never override habitually or for assumed gains; noisy or wrong output: report as tool bug    /defaults target correct, readable output
+- defaults (CLI flags, Python arguments, tool options): trust unless a task requirement can't otherwise be met; never override habitually or for assumed gains; noisy or wrong output: report as tool bug
 
 ## Python
 
@@ -63,7 +63,7 @@ for i in range(n): result[i] = 0
 - sibling floors may name unreleased local versions (`foo>=<foo's local version>`)
 - new dependency, or sibling API/behavior added this session: update consumers' pins same session, never at release; pre-existing APIs: leave pins alone
 - other artifacts: version at change time
-- runtime, toolchain, CI action versions: floating channels (`lts/*`, `stable`), or verify active workspace/latest; older pin (from sibling config or prior too): NEVER without explicit discussion    /stale pins propagate and break builds
+- runtime, toolchain, CI action versions: floating channels (`lts/*`, `stable`), or verify active workspace/latest; older pin (from sibling config or prior too): NEVER without explicit discussion
 
 ## Testing
 
@@ -73,7 +73,7 @@ for i in range(n): result[i] = 0
 - wiring and orchestration (re-exports, delegation, one-line glue, functions ONLY sequencing tool calls): zero tests    /they assert Python works, constrain changeable internals
 - reaching code needs recording fakes, mocks, or `TemporaryDirectory` scaffolding: strongly suggests the logic isn't factored out; extract and test the pure pieces directly so the wrapper holds no non-trivial logic
 - red-green: only for assertions actually added or revised, to check the test works (`doc(nbdev.skill)`)
-- one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (nbdev: keep exploration cells that double as readable narrative)    /smoke checks belong in the kernel, not test files
+- one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (nbdev: keep exploration cells that double as readable narrative)
 - browser checks: default none; drive a browser only on request or concrete DOM, layout, or browser-runtime uncertainty reading code and existing tests can't settle
 - assert logic and guarantees, not incidental renderings, reprs or field order (content in Markdown display block, not exact text); NEVER lock in behavior unless essential logic or contract guaranteed forever
 - Rust: no inline `#[cfg(test)]` tests; set `test = false` (and `doctest = false` on libs) on `[lib]`/`[[bin]]`, put Rust tests in `tests/`    /inline tests push testing internals over real external behavior, hide useful APIs instead of making them public, and don't play well with fastws
@@ -83,7 +83,7 @@ for i in range(n): result[i] = 0
 - documented build and test commands: MUST run exactly, no added flags unless explicitly requested; read output before working around expected problems
 - flag wanted every run: into config, back to bare command (recurring `pytest --timeout 300` → `timeout = 60` under `[tool.pytest.ini_options]`)
 - applying is the goal: `cargo fmt`, not `cargo fmt --check` then `cargo fmt`; `--check`: final no-mutation verification, e.g. CI
-- never truncate (`| tail -20`, `| grep PASS`) or merge stderr (`2>&1`)    /unseen output hides problems; separate stderr makes crashes unmissable
+- never truncate (`| tail -20`, `| grep PASS`) or merge stderr (`2>&1`)    /separate stderr makes crashes unmissable
 - shell output redirect (`>`, `>>`): ASK separately (stdin `<`, `<<` fine)    /breaks harness approvals
 - real one-off flag: give reason; use once; drop next call
 - run: `pytest -q`, not `python -m pytest` (prompts for permission); nbdev: `nbdev-test` on changed notebook
