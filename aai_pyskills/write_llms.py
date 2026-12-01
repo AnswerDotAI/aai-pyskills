@@ -83,8 +83,9 @@ verb|dyad|monad
 - line breaks: none inside a paragraph, row or list item; display soft-wraps
 - pyskill docstring: first paragraph = catalog description (all that's read preload); parameters, result fields: docments; `doc(pyskills.createskill)`
 - `llms.txt` under nbdev: auto-generated
-- second pass, required: strip instruction glue after drafting — verbs/prohibitions (`run`, `use`, `don't`, `declare every`), padded lists (`Python, CLI, or integration tests` → `testing`), repeated prefixes (`{vp,pnpm,npm} install`), articles, filler prepositions    /first pass stops halfway
-- verbose neighbors: never mirror full-sentence surrounding lines; tighten them in the same pass
+- second pass, required: MUST write draft of changed text to a temp file; next turn, re-read and re-draft against this full guide before editing or showing    /LLMs can't re-draft in-head
+- verbose neighbors: never mirror full-sentence surrounding lines; include them in the same pass
+- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates    /patched rules bloat and over-constrain
 - check: `slopometer.rewrite`: `rewrite_review(path, template=prompt('llm'), earlier=original)`
 '''
 

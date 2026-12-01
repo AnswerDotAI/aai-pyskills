@@ -2,6 +2,7 @@
 
 `models` maps short names to full `'vendor/model'` specs (built from `fastllm.types`). `ask` runs a one-shot completion via `fastllm`: pass a short name or any full spec, and get the response text back.
 """
+# - title: LLM helpers
 
 __all__ = ['models', 'response_text', 'ask']
 
