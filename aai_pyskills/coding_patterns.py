@@ -52,6 +52,7 @@ for i in range(n): result[i] = 0
 ```
 
 - imports combined: `import os, re, sys, shutil`; `from fastcore.utils import *` supplies `os`, `Path`, much of stdlib: don't re-import them
+- `__init__.py` re-exports: `from .mod import *` from submodules defining `__all__`, never manual full-module lists (except small curated subsets and compiled PyO3 extensions)    /manual lists drift from `__all__`; PyO3 needs AST-visible imports
 
 ## Projects
 
@@ -60,8 +61,7 @@ for i in range(n): result[i] = 0
 - bundled data: inside package, read via `importlib.resources`
 - layout: prefer flat (`myproject/mypkg/`, `tests/`, `pyproject.toml`) over `src/`
 - Python versions: Jeremy bumps right AFTER release, as part of it, never during changes    /tree holds next release version
-- sibling floors may name unreleased local versions (`foo>=<foo's local version>`)
-- new dependency, or sibling API/behavior added this session: update consumers' pins same session, never at release; pre-existing APIs: leave pins alone
+- pins: bump consumer floors (`pyproject.toml`, CI) as soon as a new requirement is known (unreleased `foo>=<local>` fine), not deferred to release    /avoids forgotten pins; pre-existing APIs: leave alone
 - other artifacts: version at change time
 - runtime, toolchain, CI action versions: floating channels (`lts/*`, `stable`), or verify active workspace/latest; older pin (from sibling config or prior too): NEVER without explicit discussion
 
