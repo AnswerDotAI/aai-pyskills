@@ -1,8 +1,8 @@
-r'''Review and improve nbdev notebooks using chkstyle findings. Read before a notebook style review. Start with `chkstyle --fix path/to/notebook.ipynb` on notebooks without substantial intentionally formatted code, such as aligned matrices or tables. Inspect the notebook and existing changes before applying it.
+r'''Review and improve fastship notebooks using chkstyle findings. Read before a notebook style review. Start with `chkstyle --fix path/to/notebook.ipynb` on notebooks without substantial intentionally formatted code, such as aligned matrices or tables. Inspect the notebook and existing changes before applying it.
 
 notation: /why
 
-- read first: `nbdev.skill`, `aai_pyskills.coding_patterns` (they own authorship, execution, coding style, testing policy); `aai_pyskills.write_docs` before revising prose; host workflow's notebook tools: use them, reading their APIs first
+- read first: `fastship.notebooks`, `aai_pyskills.coding_patterns` (they own authorship, execution, coding style, testing policy); `aai_pyskills.write_docs` before revising prose; host workflow's notebook tools: use them, reading their APIs first
 - aim: understanding, maintainability; not zero warnings or more coverage; adding or moving lessons, simplifying implementation, removing tests: all possible
 - one coherent change set within agreed scope, not separate work per finding
 
@@ -24,7 +24,7 @@ notation: /why
 - `long-example-cell`: several lessons, excess setup, dense tests, or naturally long useful example? split only when each part teaches; consider moving the check out of the notebook, or removing it
 - `example-run`: can reader grasp each idea before the next? add or relocate explanations where they teach; empty transitions don't fix it
 - `comment-in-example`: new idea may merit markdown + separate example; keep comments saying what code can't show; don't turn every inline comment into a paragraph
-- `mixed-imports`, `exported-import-nonexport`: dedicated import cells, library vs lesson-only dependencies; before moving or removing imports, check known downstream imports and re-exports in Python AND notebooks; execution implications: `nbdev.skill`    /local usage can't reveal compatibility imports
+- `mixed-imports`, `exported-import-nonexport`: dedicated import cells, library vs lesson-only dependencies; before moving or removing imports, check known downstream imports and re-exports in Python AND notebooks; execution implications: `fastship.notebooks`    /local usage can't reveal compatibility imports
 - valid markdown and code pair may still teach nothing about the implementation before it: read it before accepting checker result
 
 ## Improve implementation
@@ -52,12 +52,12 @@ notation: /why
 
 ## Assertions and complex checks
 
-- lesson: ≥1 assertion of taught behavior + useful display (nested value, classification, calculated delay, preserved order, documented failure); conventions: `nbdev.skill`, `coding_patterns`
+- lesson: ≥1 assertion of taught behavior + useful display (nested value, classification, calculated delay, preserved order, documented failure); conventions: `fastship.notebooks`, `coding_patterns`
 - test the central claim, not a count: one assertion can be too few; setup and purely illustrative displays need no token assertions
 - assertion and display about the same idea    /testing one resource while displaying another can hide an untested claim
 - don't split a concise example into a pair per assertion
 - docs-rendering lessons: check relevant symbol and source docs are included, not incidental wording
-- new or corrected behavior: `nbdev.skill` lesson-first red-green; meaningful assertions added to correct examples may pass at once; never invent wrong expectations or change production code to manufacture failure
+- new or corrected behavior: `fastship.notebooks` lesson-first red-green; meaningful assertions added to correct examples may pass at once; never invent wrong expectations or change production code to manufacture failure
 - behavior-preserving extraction: exercise the decision; keep behavioral checks
 - relocated passing checks: verify before AND after, no manufactured failure    /moving isn't new behavior
 - preserve guarantees; clean up temp files, imported example modules, process-wide state, on failure too
@@ -78,7 +78,7 @@ notation: /why
 
 - reread changed sections in notebook order, stored outputs and stderr too; code, prose, assertion, display agree?    /rich reprs can fail despite successful execution
 - moving cells: follow display-method dependencies AND explicit calls; confirm method signatures and behavior kept; no exemption hides unresolved structure
-- regenerated exports and outputs, changed-notebook runs: `nbdev.skill`; relevant pytests if implementation changed or checks moved there
+- regenerated exports and outputs, changed-notebook runs: `fastship.notebooks`; relevant pytests if implementation changed or checks moved there
 - unfamiliar notebook execution: inspect external operations first
 - notebook mixing safe, paid, authenticated or mutating cells: select safe cells AND prerequisites explicitly; save only executed cells' outputs    /selected execution is NOT a whole-notebook pass
 - parallel dependency exports settled: rerun relevant dependent checks in fresh processes

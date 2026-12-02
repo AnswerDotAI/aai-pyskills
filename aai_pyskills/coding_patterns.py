@@ -16,7 +16,7 @@ notation: /why
 - right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched
 - placement: read callers and callees; logic belongs where it simplifies both
 - helpers: reusable contract → public; `_` or nested: caller-only plumbing
-- omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in nbdev where tests document code
+- omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in notebooks where lessons document code
 - useful features: needn't await request; judge by design needs, user expectations    /open-source users meeting gaps assume incapability, leave
 - comments: only what code can't show, next to that code; never provenance, next-line narration, change justification    /those address reviewers, not future readers
 - bugs, mess, refactors hit while working (our repos): priority, never ignore; clear → fix now; design/complexity → discuss
@@ -56,7 +56,7 @@ for i in range(n): result[i] = 0
 
 ## Projects
 
-- `chkstyle {path}` (path only if needed): hint, not gospel; nbdev: on notebooks (`chkstyle nbs/00_core.ipynb`), not exported `.py`    /notebooks include unexported examples, tests
+- `chkstyle {path}` (path only if needed): hint, not gospel; notebooks: `chkstyle ship/00_core.ipynb`, not exported `.py`    /notebooks include unexported examples, tests
 - standard config: read, don't duplicate (`.github/release.yml` release notes; `pyproject.toml` `[tool.yourpkg]`); infer values when possible, e.g. package name from `[project].name`
 - bundled data: inside package, read via `importlib.resources`
 - layout: prefer flat (`myproject/mypkg/`, `tests/`, `pyproject.toml`) over `src/`
@@ -72,8 +72,8 @@ for i in range(n): result[i] = 0
 - add tests only for meaningful uncertainty or substantive logic, never for coverage: logic needing careful thought (edge cases, parsing, arithmetic, tricky conditionals open to silent breakage); somewhat-likely-to-break external assumption (file format, API response shape, another tool's behavior): exercise REAL system, usually slow-marked    /mocks merely restate assumptions
 - wiring and orchestration (re-exports, delegation, one-line glue, functions ONLY sequencing tool calls): zero tests    /they assert Python works, constrain changeable internals
 - reaching code needs recording fakes, mocks, or `TemporaryDirectory` scaffolding: strongly suggests the logic isn't factored out; extract and test the pure pieces directly so the wrapper holds no non-trivial logic
-- red-green: only for assertions actually added or revised, to check the test works (`doc(nbdev.skill)`)
-- one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (nbdev: keep exploration cells that double as readable narrative)
+- red-green: only for assertions actually added or revised, to check the test works (`doc(fastship.notebooks)`)
+- one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (notebooks: keep exploration cells doubling as narrative)
 - browser checks: default none; drive a browser only on request or concrete DOM, layout, or browser-runtime uncertainty reading code and existing tests can't settle
 - assert logic and guarantees, not incidental renderings, reprs or field order (content in Markdown display block, not exact text); NEVER lock in behavior unless essential logic or contract guaranteed forever
 - Rust: no inline `#[cfg(test)]` tests; set `test = false` (and `doctest = false` on libs) on `[lib]`/`[[bin]]`, put Rust tests in `tests/`    /inline tests push testing internals over real external behavior, hide useful APIs instead of making them public, and don't play well with fastws
@@ -86,7 +86,7 @@ for i in range(n): result[i] = 0
 - never truncate (`| tail -20`, `| grep PASS`) or merge stderr (`2>&1`)    /separate stderr makes crashes unmissable
 - shell output redirect (`>`, `>>`): ASK separately (stdin `<`, `<<` fine)    /breaks harness approvals
 - real one-off flag: give reason; use once; drop next call
-- run: `pytest -q`, not `python -m pytest` (prompts for permission); nbdev: `nbdev-test` on changed notebook
+- run: `pytest -q`, not `python -m pytest` (prompts for permission); notebooks: `ship-test` on changed notebook
 - ask first only if runs (`eval: false` cells too) may take >~2min or reach authenticated external services
 - slow-marked tests: only at session finish or after changes likely to affect them directly
 '''

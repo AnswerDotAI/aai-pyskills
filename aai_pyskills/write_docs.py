@@ -65,8 +65,8 @@ Order:
 - Draft: drop old wording/coinages; write from facts in reader order; name actors, introduce before use, state guarantees directly.
 - Context: keep problem, relationships, prerequisites, setup, protocol distinctions, usage reasoning; cut sales.
 - Coverage: keep every substantive point (dedupe repeats, keep moved facts findable, keep uncertain detail); flag omissions; correct/report false claims.
-- Descriptions: nbdev first blockquote renders standalone; keep full scope (don't collapse NDJSON transport, control routing, deferred tool results into "Communicate through stdin/stdout").
-- Verify: reread beside examples before scoring; notebooks follow `nbdev.skill` (edit `nbs/`, export, test; leave code unchanged unless asked; rerun stale outputs).
+- Descriptions: notebook first blockquote renders standalone; keep full scope (don't collapse NDJSON transport, control routing, deferred tool results into "Communicate through stdin/stdout").
+- Verify: reread beside examples before scoring; notebooks follow `fastship.notebooks` (edit `ship/`, export, test; leave code unchanged unless asked; rerun stale outputs).
 - Rescore: fresh pass after audit; never edit from intermediate scores; report score, words, findings, tests; reconsider if high; don't dismiss as false positives.
 - Delegated: give rules+bounded slice; require corrections, omissions, verification, final score; review against original+code (<4 != review).
 
