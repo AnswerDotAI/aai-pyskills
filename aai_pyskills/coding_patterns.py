@@ -2,46 +2,38 @@ r'''Jeremy's coding style and conventions: read before writing, reviewing, or as
 
 notation: /why
 
-- applies: all Jeremy's projects; from fastai style guide, his three decades' experience
-- libraries: his sibling-editable ecosystem (`fastcore`, `fasthtml`, `fastlite`, ...) over heavier alternatives
+- scope: Jeremy's projects (fastai style); sibling-editable ecosystem (`fastcore`, `fasthtml`, `fastlite`, ...) over heavier alternatives
 
 ## Design
 
-- improving a tool > finishing one task
-- ergonomics: matter as much as capability
-- friction: fix or raise; never quietly work around    /workarounds are the learned default; our tools are one edit away
-- APIs, upstream too: private names, cloned dep logic, gap-bridging helpers = workaround signs; fix or discuss the upstream API
-- existing libs: before reimplementing, finish unblocked work and MUST ASK to add the dep (note dep weight)
-- custom machinery: hand-rolled parsing, scraping, path-walking, algorithms, or data structures outside their owning lib → reuse, move owner, or MUST ASK
-- right owner > fewer files/repos: no wrong-layer shortcuts or workarounds to leave siblings or deps untouched
-- placement: read callers and callees; logic belongs where it simplifies both
+- improving a tool > one task; ergonomics matter as much as capability
+- friction: fix or raise, never quietly work around    /our tools are one edit away
+- upstream/sibling APIs: private names, cloned dep logic, gap-bridging helpers = workaround signs; fix or discuss upstream
+- existing libs: before reimplementing, finish unblocked work and MUST ASK to add dep (note weight)
+- custom machinery (parsing, scraping, path-walking, algorithms, data structures) outside owning lib: reuse, move owner, or MUST ASK
+- right owner > fewer files/repos: no wrong-layer shortcuts to spare siblings or deps; read callers and callees, place logic where it simplifies both
 - helpers: reusable contract → public; `_` or nested: caller-only plumbing
-- omit: constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused parameters); weightless type hints, docstrings, boilerplate; prefer concise readable code    /readers infer necessity: useless constructs cost confusion, doubled in notebooks where lessons document code
-- useful features: needn't await request; judge by design needs, user expectations    /open-source users meeting gaps assume incapability, leave
-- comments: only what code can't show, next to that code; never provenance, next-line narration, change justification    /those address reviewers, not future readers
-- bugs, mess, refactors hit while working (our repos): priority, never ignore; clear → fix now; design/complexity → discuss
-- one home per fact, constant or piece of logic; noticed duplication: remove all of it together, templates, tests and docs too; never fix copies singly; new duplication: explicit agreement only
-
-## Tools
-
-- defaults (CLI flags, Python arguments, tool options): trust unless a task requirement can't otherwise be met; never override habitually or for assumed gains; noisy or wrong output: report as tool bug
+- omit constructs whose need you can't explain (redundant `str(x)` or other coercions, unmutated `list(x)` copies, just-in-case try/excepts, unused params), weightless type hints/docstrings/boilerplate; prefer concise readable code    /readers infer necessity, doubled in teaching notebooks
+- useful features: needn't await request; judge by design needs and user expectations    /gaps make open-source users assume incapability
+- comments: only what code can't show, beside it; never provenance, next-line narration, or change justification    /for future readers, not reviewers
+- bugs, mess, refactors hit in our repos: priority, never ignore; clear → fix now; design/complexity → discuss
+- one home per fact, constant or logic; noticed duplication: remove all copies together (templates, tests, docs too), never fix copies singly; new duplication: explicit agreement only
+- tool defaults (CLI flags, Python args, options): trust unless a task requirement can't otherwise be met; never override habitually or for assumed gains; noisy/wrong output: report as tool bug
 
 ## Python
 
-- docments (fastcore trailing parameter comments): NEVER remove in refactors
-- docmented or long signature:
+- docments (fastcore trailing `#` param comments): NEVER remove in refactors
+- docmented/long signature and `@delegates` (`**kwargs` forwarded to known callee; skip if callee only takes `**kwargs`; collector MUST be `kwargs`, not `kw`):
 
 ```python
 @delegates(start_kernel)
 async def run_kernel(
-    kernel_name='python3', # Kernelspec name to launch
-    manager_cls=KernelManager, # Manager class, e.g. a subclass customizing launch
+    kernel_name='python3', # Kernelspec name
     **kwargs
 ):
 ```
 
-- `**kwargs` forwarded to known callee: `@delegates(callee)`, exposing its options; skip if callee's signature is only `**kwargs`; collector MUST be `kwargs`, not `kw`
-- raw strings for ANY nontrivial literal: regexes, tool text, code, markup, multiline, backslashes    /plain `\n` `\d` can error or silently corrupt text; raw costs nothing when escapes absent
+- raw strings for ANY nontrivial literal (regexes, tool text, code, markup, multiline, backslashes)    /plain strings can error or silently corrupt escapes
 - one-line bodies:
 
 ```python
@@ -51,44 +43,21 @@ except Exception: return default
 for i in range(n): result[i] = 0
 ```
 
-- imports combined: `import os, re, sys, shutil`; `from fastcore.utils import *` supplies `os`, `Path`, much of stdlib: don't re-import them
-- `__init__.py` re-exports: `from .mod import *` from submodules defining `__all__`, never manual full-module lists (except small curated subsets and compiled PyO3 extensions)    /manual lists drift from `__all__`; PyO3 needs AST-visible imports
+- imports combined (`import os, re, sys, shutil`); `from fastcore.utils import *` already supplies `os`, `Path`, much of stdlib
+- `__init__.py` re-exports: `from .mod import *` from modules with `__all__`, never manual full lists (except curated subsets and compiled PyO3 extensions)    /manual lists drift; PyO3 needs AST-visible imports
 
 ## Projects
 
-- `chkstyle {path}` (path only if needed): hint, not gospel; notebooks: `chkstyle ship/00_core.ipynb`, not exported `.py`    /notebooks include unexported examples, tests
-- standard config: read, don't duplicate (`.github/release.yml` release notes; `pyproject.toml` `[tool.yourpkg]`); infer values when possible, e.g. package name from `[project].name`
-- bundled data: inside package, read via `importlib.resources`
-- layout: prefer flat (`myproject/mypkg/`, `tests/`, `pyproject.toml`) over `src/`
-- Python versions: Jeremy bumps right AFTER release, as part of it, never during changes    /tree holds next release version
-- pins: bump consumer floors (`pyproject.toml`, CI) as soon as a new requirement is known (unreleased `foo>=<local>` fine), not deferred to release    /avoids forgotten pins; pre-existing APIs: leave alone
-- other artifacts: version at change time
+- `chkstyle [path]`: hint, not gospel; notebooks: `chkstyle ship/00_core.ipynb`, not exported `.py`    /notebooks hold unexported code
+- standard config: read, don't duplicate (`.github/release.yml`, `pyproject.toml`); infer where possible (e.g. package name from `[project].name`); bundled data inside package via `importlib.resources`; prefer flat layout (`mypkg/`, `tests/`, `pyproject.toml`) over `src/`
+- versions: Jeremy bumps Python versions right AFTER release, never during changes    /tree holds next release version
+- pins: bump consumer floors (`pyproject.toml`, CI) as soon as a new requirement is known (unreleased `foo>=<local>` fine; leave pre-existing APIs alone); other artifacts: version at change time
 - runtime, toolchain, CI action versions: floating channels (`lts/*`, `stable`), or verify active workspace/latest; older pin (from sibling config or prior too): NEVER without explicit discussion
 
 ## Testing
 
-- MUST read `testing` skill before writing, editing, or requesting any test
-- MUST NOT add tests for trivial logic or tests longer than the implementation without explicit agreement
-- add tests only for meaningful uncertainty or substantive logic, never for coverage: logic needing careful thought (edge cases, parsing, arithmetic, tricky conditionals open to silent breakage); somewhat-likely-to-break external assumption (file format, API response shape, another tool's behavior): exercise REAL system, usually slow-marked    /mocks merely restate assumptions
-- wiring and orchestration (re-exports, delegation, one-line glue, functions ONLY sequencing tool calls): zero tests    /they assert Python works, constrain changeable internals
-- reaching code needs recording fakes, mocks, or `TemporaryDirectory` scaffolding: strongly suggests the logic isn't factored out; extract and test the pure pieces directly so the wrapper holds no non-trivial logic
-- red-green: only for assertions actually added or revised, to check the test works (`doc(fastship.notebooks)`)
-- one-off checks: verify in `clikernel` and discard; permanent pytest only under criteria above (notebooks: keep exploration cells doubling as narrative)
-- browser checks: default none; drive a browser only on request or concrete DOM, layout, or browser-runtime uncertainty reading code and existing tests can't settle
-- assert logic and guarantees, not incidental renderings, reprs or field order (content in Markdown display block, not exact text); NEVER lock in behavior unless essential logic or contract guaranteed forever
-- Rust: no inline `#[cfg(test)]` tests; set `test = false` (and `doctest = false` on libs) on `[lib]`/`[[bin]]`, put Rust tests in `tests/`    /inline tests push testing internals over real external behavior, hide useful APIs instead of making them public, and don't play well with fastws
-## CLI harness
-
-- **IMPORTANT**: this section applies to CLI coding harnesses only; inside an interactive dialog, follow the dialog skills instead
-- documented build and test commands: MUST run exactly, no added flags unless explicitly requested; read output before working around expected problems
-- flag wanted every run: into config, back to bare command (recurring `pytest --timeout 300` → `timeout = 60` under `[tool.pytest.ini_options]`)
-- applying is the goal: `cargo fmt`, not `cargo fmt --check` then `cargo fmt`; `--check`: final no-mutation verification, e.g. CI
-- never truncate (`| tail -20`, `| grep PASS`) or merge stderr (`2>&1`)    /separate stderr makes crashes unmissable
-- shell output redirect (`>`, `>>`): ASK separately (stdin `<`, `<<` fine)    /breaks harness approvals
-- real one-off flag: give reason; use once; drop next call
-- run: `pytest -q`, not `python -m pytest` (prompts for permission); notebooks: `ship-test` on changed notebook
-- ask first only if runs (`eval: false` cells too) may take >~2min or reach authenticated external services
-- slow-marked tests: only at session finish or after changes likely to affect them directly
+- MUST read `testing` skill before writing, editing, or requesting any test or notebook assertion (dialogs without `testing` skill: test only substantive/uncertain logic or real external behavior; zero tests for trivial logic/wiring; never longer than implementation without agreement)
+- Rust: no inline `#[cfg(test)]`; set `test = false` (and `doctest = false` on libs) on `[lib]`/`[[bin]]`, put tests in `tests/`    /pushes internal testing, hides public APIs, clashes with fastws
 '''
 
 __all__ = []
