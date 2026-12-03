@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.3
+
+### New Features
+
+- Tighten coding_patterns and move harness-specific sections out ([#2](https://github.com/AnswerDotAI/aai-pyskills/pull/2)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.2
 
 ### New Features
