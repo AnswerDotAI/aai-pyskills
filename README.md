@@ -12,8 +12,8 @@ In a Python kernel with `pyskills` loaded, run `list_pyskills()` to list registe
 
 ## Modules
 
-- `coding_patterns`: Python, Rust, nbdev, and testing conventions.
-- `nbreview`: notebook style review workflow built on `nbdev.skill` and `coding_patterns`.
+- `coding_patterns`: Python, Rust, fastship, and testing conventions.
+- `nbreview`: notebook style review workflow built on `fastship.notebooks` and `coding_patterns`.
 - `write_prose`: anti-slop rules for narrative prose, plus optional `check_prose`.
 - `write_docs`: plain reference prose rules for docstrings, READMEs, API docs, PRs, and commits, plus optional `check_docs`.
 - `write_summary`: standalone summaries for human readers.
