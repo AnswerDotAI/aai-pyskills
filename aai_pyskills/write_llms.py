@@ -77,7 +77,7 @@ verb|dyad|monad
 
 - line 1, required (skip in skills and pyskills: for LLMs by definition): "NB: this file is designed for an LLM reader, not a human. Add it to your LLM's context and ask it to explain." Markdown: under `# Name`
 - rows: `- label: fact`; several facts: `;`
-- `/why`: non-obvious reasons only; omit when self-evident
+- `/why`: only when reason isn't obvious
 - lists: `- ` on every line    /rendered Markdown joins unmarked lines into one paragraph
 - 3+ columns or a header: table, as Shakti example; empty corner cell: `| |a|b`
 - line breaks: none inside a paragraph, row or list item; display soft-wraps
@@ -85,7 +85,7 @@ verb|dyad|monad
 - `llms.txt` under fastship: auto-generated into `_docs/` from `pkg/skill.py` (`ship/llms.txt` overrides verbatim)
 - second pass, required: MUST write draft of changed text to a temp file; next turn, re-read and re-draft against this full guide before editing or showing    /LLMs can't re-draft in-head
 - verbose neighbors: never mirror full-sentence surrounding lines; include them in the same pass
-- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates    /patched rules bloat and over-constrain
+- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates
 - check: `slopometer.rewrite`: `rewrite_review(path, template=prompt('llm'), earlier=original)`
 '''
 

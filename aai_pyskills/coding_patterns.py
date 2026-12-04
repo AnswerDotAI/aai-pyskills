@@ -33,7 +33,8 @@ async def run_kernel(
 ):
 ```
 
-- raw strings for ANY nontrivial literal (regexes, tool text, code, markup, multiline, backslashes)    /plain strings can error or silently corrupt escapes
+- raw strings for ANY nontrivial literal (regexes, tool text, code, markup, multiline, backslashes)
+- multiline strings: column-0 triple-quoted (content right after opening quotes, closing quotes on last line), not `dedent(...).strip()`
 - one-line bodies:
 
 ```python
