@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.4
+
+### New Features
+
+- Update nbreview workflow for chkstyle dogfooding and pytest checks ([#3](https://github.com/AnswerDotAI/aai-pyskills/pull/3)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.3
 
 ### New Features
