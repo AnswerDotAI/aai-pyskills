@@ -10,7 +10,7 @@ notation: /why
 
 - dirty tree: snapshot scoped notebooks + generated files to temp dir; diff against snapshot AND git    /separates pre-existing work
 - triage: `chkstyle --summary`, `Issues.view()` on notebooks; unknown rule → README; missing finding → config
-- `--fix`: read target sections (examples too) first; on intentional layout (tables, aligned cases) or formatting test inputs: `--fix-rule`, hand-edit, or propose pragma (not bare `--fix`); check git/snapshot diff before further edits
+- `--fix`: read target sections (examples too) first; on formatting test inputs or style-contrast files: skip, `--fix-rule`, hand-edit, or propose pragma; elsewhere try `chkstyle --fix --fix-rule all` first → check git/snapshot diff before further edits → fix `chkstyle` bugs/gaps at source before reverting hunks; revert only broken dynamic imports or intentional layouts
 - judgment calls (structure, breaking deletions, pragmas): separate from mechanical fixes; per file, batch all with code and plain-English reasons (no bare rule IDs), holding edits until settled
 - dead/unused: check repo refs for `_`-prefixed or unreferenced notebooks (`ship-test` skips `_`) and unused broken exports; propose delete vs repair
 
@@ -24,12 +24,12 @@ notation: /why
 - refactor: preserve signatures, docments, decorators, async, behavior (`@patch`: receiver annotation; 0-arg `super()` → `super(Cls, self)`); extract coherent decisions or reusable public logic, not state-shuttling wrappers or checker-invented APIs    /shorter ≠ clearer
 - exported `def`/`class` prose: after def, scoped to that symbol (not earlier constants/helpers)    /`show_doc` starts at def
 - bugs & contracts: fix clear local bugs (pre-existing too) and superseded idioms; unreachable/fallback-masked fixes → verify callers and sibling contracts; failing new assertion → check existing behavior and callers first; raise repo-wide migration leftovers with user
-- no gaming: never `#| hide` substantive code or lessons to silence checks, pad toward zero warnings, or silently weaken rules; relocated passing checks verify before AND after without manufactured failure    /moving ≠ new behavior
+- hidden tests & gaming: avoid `#| hide` inline tests (use `pytest` for setup-heavy checks instead); never `#| hide` substantive code or lessons to silence checks, pad toward zero warnings, or silently weaken rules; relocated passing checks verify before AND after without manufactured failure    /moving ≠ new behavior
 
 ### Execute and validate
 
 - external ops: inspect unfamiliar notebooks before running; review never authorizes messages, remote mutations, or credentials
 - mixed safe + auth/mutating cells: select safe cells + prerequisites explicitly; save only executed outputs; partial run ≠ full pass
 - verify: reread changed sections in order (stored outputs + stderr; trace moved display-method deps and calls)    /rich reprs can fail despite clean runs
-- finish: regenerate exports, run changed notebooks and relevant pytests (rerun dependent checks in fresh processes after parallel exports), rerun `chkstyle`, inspect final diff including generated files
+- finish: regenerate exports, run changed notebooks and relevant pytests (and `ship-docs --strict` if docs or module placement changed; rerun dependent checks in fresh processes after parallel exports), rerun `chkstyle`, inspect final diff including generated files
 '''
