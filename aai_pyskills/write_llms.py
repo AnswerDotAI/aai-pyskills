@@ -1,6 +1,6 @@
 r'''How to write docs an LLM reads: read before writing or revising `llms.txt`, pyskill docstrings, skill.md files, `SETUP.md`, prompts etc.
 
-Style: Arthur Whitney's k docs. Write how he'd get your point across. Cut words, never facts. A judgement (usually, prefer, can, nearly always) is a fact: hardening it into always, never or must loses it.
+Machine audience: normal rhetoric is inverted. Style: Arthur Whitney's k docs. Write how he'd get your point across. Cut words, never facts. A judgement (usually, prefer, can, nearly always) is a fact: hardening it into always, never or must loses it.
 
 ## Whitney: Shakti card, changelog
 
@@ -72,6 +72,10 @@ verb|dyad|monad
 - ⇒ ws-setup: clones aai-ws; creates its `.venv`
 - user's clarifying question|objection
 - ⇒ user's clarifying question or objection    /`|`: 8 tokens; `or`: 7
+- never code-golf, cram, or compress for budget; budget is a trigger, never a cap to hit
+- ⇒ never cram for budget (trigger, not cap)
+- challenge flags, env vars, subprocesses, sentinels, or fallbacks against real workflows
+- ⇒ challenge added complexity against real workflows    /narrow examples anchor rules to one incident
 
 ## Mechanics
 
@@ -84,8 +88,9 @@ verb|dyad|monad
 - pyskill docstring: first paragraph = catalog description (all that's read preload); parameters, result fields: docments; `doc(pyskills.createskill)`
 - `llms.txt` under fastship: auto-generated into `_docs/` from `pkg/skill.py` (`ship/llms.txt` overrides verbatim)
 - second pass, required: MUST write draft of changed text to a temp file; next turn, re-read and re-draft against this full guide before editing or showing    /LLMs can't re-draft in-head
+- LLM tics: state each fact once; drop synonym triads, emphasis repeats, and narrow example lists
 - verbose neighbors: never mirror full-sentence surrounding lines; include them in the same pass
-- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates
+- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates; linked docs: one owner per rule, point from others
 - check: `slopometer.rewrite`: `rewrite_review(path, template=prompt('llm'), earlier=original)`
 '''
 

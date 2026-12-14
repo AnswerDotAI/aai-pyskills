@@ -8,13 +8,13 @@ __all__ = ['models', 'response_text', 'ask']
 
 from fastllm.acomplete import acomplete
 from fastllm.chat import contents, mk_msgs
-from fastllm.types import (haik, sonn, opus, fable, luna, terra, sol, astra, flashlite, flash, hydrogen, neon, carbon, argon,
+from fastllm.types import (haik, sonn, opus, fable, luna, terra, sol, astra, flashlite, flash, hydrogen, neon, carbon,
     muse, muse_contrib, qwen, minimax, kimi, glmflash, glm, dsflash)
 
 models = dict(haiku=f'anthropic/{haik}', sonnet=f'anthropic/{sonn}', opus=f'anthropic/{opus}', fable=f'anthropic/{fable}',
     luna=f'openai/{luna}', terra=f'openai/{terra}', sol=f'openai/{sol}', astra=f'openai/{astra}',
     flashlite=f'gemini/{flashlite}', flash=f'gemini/{flash}', hydrogen=f'gemini/{hydrogen}', neon=f'gemini/{neon}',
-    carbon=f'gemini/{carbon}', argon=f'gemini/{argon}', muse=f'meta/{muse}', musecontrib=f'meta/{muse_contrib}',
+    carbon=f'gemini/{carbon}', muse=f'meta/{muse}', musecontrib=f'meta/{muse_contrib}',
     qwen=f'fireworks_ai/{qwen}', minimax=f'fireworks_ai/{minimax}', kimi=f'fireworks_ai/{kimi}',
     glmflash=f'fireworks_ai/{glmflash}', glm=f'fireworks_ai/{glm}', dsflash=f'fireworks_ai/{dsflash}',
     codexluna=f'codex/{luna}', codexterra=f'codex/{terra}', codexsol=f'codex/{sol}', codexastra=f'codex/{astra}')
