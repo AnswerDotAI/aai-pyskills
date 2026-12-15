@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.5
+
+### New Features
+
+- Remove argon model, add constraints/bugs section to coding_patterns, and tighten write_llms ([#4](https://github.com/AnswerDotAI/aai-pyskills/issues/4))
+
+
 ## 0.1.4
 
 ### New Features
