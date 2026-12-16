@@ -138,7 +138,7 @@ class TurnScore(AttrDict):
     "Scored AI turn with `penalty`, `hits`, `warnings`, and per-Noul `probs`."
     def __repr__(self):
         loc = f' [{Path(self.notebook).name}:{self.cell_id}]' if self.cell_id else ''
-        if not (self.hits or self.warnings): return f'clean{loc}'
+        if not (self.hits or self.warnings): return f'clean{loc} (none >= {self.thresh:.2f}; top: ' + ', '.join(f'{k} {v:.2f}' for k, v in sorted(self.probs.items(), key=lambda kv: kv[1], reverse=True)[:2]) + ')'
         lines = [f"- [{_SEV[k]}] {k}: {NOULS[k]['criteria']['false']}" for k in self.hits]
         lines += [f'- [warning] {w}' for w in self.warnings]
         return ((loc.strip() + '\n') if loc else '') + '\n'.join(lines)
@@ -149,14 +149,14 @@ class DialogScores(list):
         if not self: return 'DialogScores(0 turns)'
         toks, flg = sum(r.input_tokens for r in self), sum(bool(r.hits) for r in self)
         kills = sum(any(_SEV[k] == 'kill' for k in r.hits) for r in self)
-        hdr = f'{len(self)} turns | {flg} flagged (>=0.7), {kills} kill | mean_penalty={sum(r.penalty for r in self)/len(self):.2f} | {toks:,} tok (${toks*0.042/1e6:.4f})'
+        hdr = f'{len(self)} turns | {flg} flagged (>={self[0].thresh:.2f}), {kills} kill | mean_penalty={sum(r.penalty for r in self)/len(self):.2f} | {toks:,} tok (${toks*0.042/1e6:.4f})'
         def _row(r):
             loc = f' [{Path(r.notebook).name}:{r.cell_id}]' if r.cell_id else ''
             tags = [f'{k}({v:.2f})' for k, v in r.hits.items()] + [f"{w.split(':', 1)[0]}_warning" for w in r.warnings]
             return f'  penalty={r.penalty} | ' + ', '.join(tags) + loc if tags else f'  clean{loc}'
         return '\n'.join([hdr] + [_row(r) for r in self[:8]])
 
-def _score_turn(prompt, reply, prior=None, after=None, model='jev-1.14.0', notebook='', cell_id=''):
+def _score_turn(prompt, reply, prior=None, after=None, model='jev-1.14.0', notebook='', cell_id='', thresh=0.7):
     prose, tools = _clean_reply(reply)
     state = {'evaluation_guide': _GUIDE, 'user_prompt': prompt.strip(), 'ai_reply': prose}
     state |= {k: v for k, v in (('earlier_turns', prior), ('tools_called', tools)) if v}
@@ -167,14 +167,14 @@ def _score_turn(prompt, reply, prior=None, after=None, model='jev-1.14.0', noteb
     words, chunks = len(prose.split()), len(re.findall(r'^(?:#{1,6}\s|[-*+]\s|\d+[.)]\s)', prose, re.M))
     warnings = [f'length: Keep under 200 words and fewer than 4 sections (currently {words}w, {chunks} chunks).'] if (words > 200 or chunks >= 4) and detail_p < 0.5 and skimmable_p < 0.5 else []
     sp = sorted(probs.items(), key=lambda kv: (WEIGHTS[kv[0]], kv[1]), reverse=True)
-    return TurnScore(penalty=sum(WEIGHTS[k] for k, p in probs.items() if p >= 0.7),
-        hits={k: round(p, 2) for k, p in sp if p >= 0.7}, warnings=warnings,
+    return TurnScore(penalty=sum(WEIGHTS[k] for k, p in probs.items() if p >= thresh),
+        hits={k: round(p, 2) for k, p in sp if p >= thresh}, warnings=warnings, thresh=thresh,
         probs={k: round(p, 3) for k, p in probs.items()}, asked_for_detail=round(detail_p, 3), is_skimmable_index=round(skimmable_p, 3),
         input_tokens=toks, notebook=notebook, cell_id=cell_id, state=state)
 
-def _eval_idx(d, nb_name, idxs, ti, incl_after, model):
+def _eval_idx(d, nb_name, idxs, ti, incl_after, model, thresh=0.7):
     m, (prior, nxt) = d[idxs[ti]], _turn_ctx(d, idxs[ti], incl_after=incl_after)
-    return _score_turn(m.content, m.ai_res, prior, nxt, model, nb_name, m.id)
+    return _score_turn(m.content, m.ai_res, prior, nxt, model, nb_name, m.id, thresh)
 
 def check_turn(
     dlg=None,  # Notebook path or `Dialog`; defaults to active Solveit or `aidialog` dialog
@@ -185,24 +185,26 @@ def check_turn(
     after=None,  # Optional subsequent user prompt or list of prompts (raw mode)
     incl_after:int=0,  # Subsequent user prompts to include from `dlg` (0 for live post-turn check)
     model:str='jev-1.14.0',  # TypeSafe Jev model ID
+    thresh:float=0.7,  # Probability threshold for flagging a smell
 ) -> TurnScore:
     "Score one AI reply against the 13 close-reading flow smells via TypeSafe's Jev."
     if prompt is not None or reply is not None:
         if prompt is None or reply is None: raise ValueError('Pass both `prompt` and `reply` for raw mode.')
-        return _score_turn(prompt, reply, prior, after, model)
+        return _score_turn(prompt, reply, prior, after, model, thresh=thresh)
     d, nb_name, idxs = _load_dlg(dlg)
     pos = next((i for i, m in enumerate(d) if m.id == cid), None) if cell_id is None and (cid := _cur_cell()) else None
     ti = last([k for k, i in enumerate(idxs) if pos is None or i < pos]) if cell_id is None else next((k for k, i in enumerate(idxs) if d[i].id.startswith(cell_id.removeprefix('_'))), None)
     if ti is None: raise KeyError(f'No matching prompt turn with a reply found in {nb_name or "dialog"}.')
-    return _eval_idx(d, nb_name, idxs, ti, incl_after, model)
+    return _eval_idx(d, nb_name, idxs, ti, incl_after, model, thresh)
 
 def check_dialog(
     dlg=None,  # Notebook path or `Dialog`; defaults to active Solveit or `aidialog` dialog
     incl_after:int=3,  # Subsequent user prompts to include per turn for retrospective scoring
     workers:int=16,  # Parallel TypeSafe API threads
     model:str='jev-1.14.0',  # TypeSafe Jev model ID
+    thresh:float=0.7,  # Probability threshold for flagging a smell
 ) -> DialogScores:
     "Score every prompt turn in a dialog in parallel and return `DialogScores` ranked worst-first."
     d, nb_name, idxs = _load_dlg(dlg)
-    with ThreadPoolExecutor(max_workers=workers) as ex: rows = list(ex.map(lambda ti: _eval_idx(d, nb_name, idxs, ti, incl_after, model), range(len(idxs))))
+    with ThreadPoolExecutor(max_workers=workers) as ex: rows = list(ex.map(lambda ti: _eval_idx(d, nb_name, idxs, ti, incl_after, model, thresh), range(len(idxs))))
     return DialogScores(sorted(rows, key=lambda r: (r.penalty, max(r.probs.values())), reverse=True))
