@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aai-pyskills"
-dynamic = ["version"]
 description = "Reusable pyskills for coding, writing, understanding, and vision across harnesses and Solveit"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,6 +11,7 @@ license = "Apache-2.0"
 authors = [{ name = "aai-pyskills contributors" }]
 classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ["fastcore>=2.2.47", "pypdfium2>=5", "pyvips[binary]>=3", "python-fastllm>=0.0.84", "pyskills>=0.0.35"]
+version = "0.1.6"
 
 [project.entry-points.pyskills]
 coding_patterns = "aai_pyskills.coding_patterns"
@@ -34,9 +34,6 @@ Issues = "https://github.com/AnswerDotAI/aai-pyskills/issues"
 Documentation = "https://AnswerDotAI.github.io/aai-pyskills/"
 [tool.fastship]
 branch = "main"
-
-[tool.setuptools.dynamic]
-version = { attr = "aai_pyskills.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["aai_pyskills"]
