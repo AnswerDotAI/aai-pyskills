@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.6
+
+### New Features
+
+- Prepare images and PDF pages in memory for vision requests ([#6](https://github.com/AnswerDotAI/aai-pyskills/pull/6)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.5
 
 ### New Features
