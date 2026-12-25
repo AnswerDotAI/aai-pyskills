@@ -12,7 +12,6 @@ images|downscaled to ≤1 MP|full resolution
 - `look`, `transcribe`: need `fastllm` credentials (or `FASTLLM_RESPONSES_URL` inside Solveit); `pdf2pngs` needs none
 - important transcription: check against source"""
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import perf_counter
 from fastcore.utils import to_data_url
 import pypdfium2 as pdfium, pyvips
@@ -37,14 +36,24 @@ _LOOK_CHARTER = '''You are a visual checker. The turn contains questions followe
 - Never guess. If an image is unreadable, report that as your answer.'''
 
 
-def _img2png(path, dest, max_pixels=1e6):
-    "Convert to PNG on white, optionally limiting pixel count, returning `dest`."
-    # Loading from bytes skips libvips' filename cache, which returns stale images for files changed since an earlier load.
-    img = pyvips.Image.new_from_buffer(path.read_bytes(), '')
-    if img.hasalpha(): img = img.flatten(background=255)
-    if max_pixels and (n := img.width * img.height) > max_pixels: img = img.resize((max_pixels / n) ** 0.5)
-    img.write_to_file(dest)
-    return dest
+def _pdf_pages(p, scale, pages):
+    pdf = pdfium.PdfDocument(p)
+    for n in range(1, len(pdf)+1) if pages is None else pages:
+        if not 1 <= n <= len(pdf): raise ValueError(f'Page {n} outside 1..{len(pdf)}')
+        page = pdf[n-1]
+        bm = page.render(scale=scale, prefer_bgrx=True, rev_byteorder=True)
+        yield f'{p.stem}-{n}.png', pyvips.Image.new_from_memory(bm.buffer, bm.width, bm.height, 4, 'uchar')[:3]
+
+def _image_urls(path, scale, pages=None, max_pixels=None):
+    if path.suffix.lower()=='.pdf': imgs = _pdf_pages(path, scale, pages)
+    else:
+        if pages is not None: raise ValueError('Page selection applies only to PDFs')
+        # Loading bytes avoids stale images in libvips' filename cache.
+        imgs = [('image.png', pyvips.Image.new_from_buffer(path.read_bytes(), ''))]
+    for name,img in imgs:
+        if img.hasalpha(): img = img.flatten(background=255)
+        if max_pixels and (n := img.width * img.height)>max_pixels: img = img.resize((max_pixels / n) ** 0.5)
+        yield name, to_data_url(img.write_to_buffer('.png'), 'image/png')
 
 
 def pdf2pngs(
@@ -58,18 +67,14 @@ def pdf2pngs(
     d = Path(dest_dir).expanduser() if dest_dir else p.parent
     d.mkdir(parents=True, exist_ok=True)
     out = []
-    pdf = pdfium.PdfDocument(p)
-    for n in range(1, len(pdf)+1) if pages is None else pages:
-        if not 1 <= n <= len(pdf): raise ValueError(f'Page {n} outside 1..{len(pdf)}')
-        page = pdf[n-1]
-        bm = page.render(scale=scale, prefer_bgrx=True, rev_byteorder=True)
-        out.append(d/f'{p.stem}-{n}.png')
-        pyvips.Image.new_from_memory(bm.buffer, bm.width, bm.height, 4, 'uchar')[:3].write_to_file(out[-1])
+    for name,img in _pdf_pages(p, scale, pages):
+        out.append(d/name)
+        img.write_to_file(out[-1])
     return out
 
 async def _ask(prompt, imgs, charter, model, effort, max_tokens):
     content = [Text(prompt)]
-    for p in imgs: content += [Text(p.name), InputImage(to_data_url(p))]
+    for name,url in imgs: content += [Text(name), InputImage(url)]
     res = await acomplete([Msg('user', content)], models.get(model, model), system=charter, reasoning_effort=effort, max_tokens=max_tokens)
     if res.finish_reason != 'stop' or not res.message.text: raise VisionError(res)
     return res
@@ -84,12 +89,9 @@ async def look(
     max_tokens=None,  # Output budget; None lets the backend choose the model's limit
 ):
     "Answer `question` about the files at `paths` in one tool-free vision request."
-    with TemporaryDirectory() as td:
-        pages = []
-        for i, p in enumerate(Path(o).expanduser() for o in paths):
-            pages += pdf2pngs(p, Path(td)/str(i), scale=scale) if p.suffix.lower() == '.pdf' else [p]
-        imgs = [_img2png(p, Path(td)/f'{i}.png') for i, p in enumerate(pages)]
-        res = await _ask(question, imgs, _LOOK_CHARTER, model, effort, max_tokens)
+    urls = (url for p in paths for _,url in _image_urls(Path(p).expanduser(), scale, max_pixels=1e6))
+    imgs = ((f'{i}.png',url) for i,url in enumerate(urls))
+    res = await _ask(question, imgs, _LOOK_CHARTER, model, effort, max_tokens)
     return res.message.text
 
 _TRANSCRIBE_CHARTER = r'''Transcribe the supplied images into Markdown. Read them yourself; do not use OCR, PDF text extraction, or another transcription.
@@ -124,21 +126,16 @@ async def transcribe(
     path = Path(path).expanduser().resolve()
     output = Path(output).expanduser() if output is not None else path.with_suffix('.md')
     if output.resolve() == path: raise ValueError('Output must differ from the input')
-    with TemporaryDirectory() as td:
-        if path.suffix.lower() == '.pdf':
-            imgs = pdf2pngs(path, td, scale=dpi/72, pages=pages)
-            if not imgs: raise ValueError('Select at least one page')
-            prompt = 'PDF images in reading order; each filename ends with its 1-based PDF page number.'
-        else:
-            if pages is not None: raise ValueError('Page selection applies only to PDFs')
-            imgs = [_img2png(path, Path(td)/'image.png', max_pixels=None)]
-            prompt = 'Image input, page 1.'
-        prompt = extra_instructions if replace_prompt else prompt + f'\nExtra instructions:\n{extra_instructions}'
-        start = perf_counter()
-        res = await _ask(prompt, imgs, None if replace_prompt else _TRANSCRIBE_CHARTER, model, effort, max_tokens)
-        duration_ms = (perf_counter()-start)*1000
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(res.message.text.rstrip()+'\n')
+    imgs = list(_image_urls(path, scale=dpi/72, pages=pages))
+    if not imgs: raise ValueError('Select at least one page')
+    if path.suffix.lower()=='.pdf': prompt = 'PDF images in reading order; each filename ends with its 1-based PDF page number.'
+    else: prompt = 'Image input, page 1.'
+    prompt = extra_instructions if replace_prompt else prompt + f'\nExtra instructions:\n{extra_instructions}'
+    start = perf_counter()
+    res = await _ask(prompt, imgs, None if replace_prompt else _TRANSCRIBE_CHARTER, model, effort, max_tokens)
+    duration_ms = (perf_counter()-start)*1000
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(res.message.text.rstrip()+'\n')
     priced = 'cost' in res.usage.raw or (bool(res.usage.raw) and get_model_info(res.model, res.vendor_name))
     used_model = models.get(model, model) or (f'{res.vendor_name}/{res.model}' if res.vendor_name else res.model)
     return dict(path=output, model=used_model, usage=res.usage, duration_ms=duration_ms, cost=res.cost if priced else None)
