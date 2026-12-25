@@ -13,7 +13,7 @@ notation: /why
 ## Design
 
 - improving a tool > one task; ergonomics matter as much as capability    /our tools are one edit away
-- right owner > fewer files or repos: read callers and callees, place logic where it simplifies both; private names, cloned dep logic, gap-bridgers, or "X lacks Y → add Z" = workaround signs → fix or discuss upstream
+- Design as one repo: trace callers and callees; private access, copies or workarounds → improve upstream API.
 - existing libs: before reimplementing, finish unblocked work and MUST ASK to add dep (note weight); custom machinery (parsing, scraping, path-walking, algorithms, data structures) outside owning lib → reuse, move owner, or MUST ASK
 - helpers: reusable contract → public; `_` or nested: caller-only plumbing
 - omit constructs whose need you can't explain (redundant coercions, unmutated copies, just-in-case try/excepts, unused params) and weightless hints, docstrings, or boilerplate    /readers infer necessity, doubled in teaching notebooks

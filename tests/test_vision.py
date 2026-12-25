@@ -1,6 +1,7 @@
 import pytest, pypdfium2 as pdfium, pyvips
 
-from aai_pyskills.vision import look, pdf2pngs, _img2png
+from base64 import b64decode
+from aai_pyskills.vision import look, pdf2pngs, _image_urls
 
 
 def _mk_pdf(path, npages=2):
@@ -26,9 +27,10 @@ def test_rendered_inputs(tmp_path):
     a,b,c = [pyvips.Image.new_from_file(p) for p in (first,second,selected)]
     assert (c-b).abs().max() == 0 and c.avg() < a.avg()
     assert (c.width,c.height) == (1000,500)
-    for limit,size in ((None,(1000,500)), (125000,(500,250))):
-        img = pyvips.Image.new_from_file(_img2png(selected, tmp_path/f'{limit}.png', max_pixels=limit))
-        assert (img.width,img.height) == size
+    for path,pages,name,limit,size in ((selected,None,'image.png',None,(1000,500)), (pdf,[2],'bars-2.png',125000,(500,250))):
+        (label,url), = _image_urls(path, scale=5, pages=pages, max_pixels=limit)
+        img = pyvips.Image.new_from_buffer(b64decode(url.partition(',')[2]), '')
+        assert label==name and (img.width,img.height)==size
 
 
 @pytest.mark.slow
