@@ -87,11 +87,20 @@ verb|dyad|monad
 - line breaks: none inside a paragraph, row or list item; display soft-wraps
 - pyskill docstring: first paragraph = catalog description (all that's read preload); parameters, result fields: docments; `doc(pyskills.createskill)`
 - `llms.txt` under fastship: auto-generated into `_docs/` from `pkg/skill.py` (`ship/llms.txt` overrides verbatim)
-- second pass, required: MUST write draft of changed text to a temp file; next turn, re-read and re-draft against this full guide before editing or showing    /LLMs can't re-draft in-head
-- LLM tics: state each fact once; drop synonym triads, emphasis repeats, and narrow example lists
-- verbose neighbors: never mirror full-sentence surrounding lines; include them in the same pass
-- edits: restructure around goals and constraints so judgment applies; avoid bolting on clauses or blanket mandates; linked docs: one owner per rule, point from others
-- check: `slopometer.rewrite`: `rewrite_review(path, template=prompt('llm'), earlier=original)`
+
+## Rewrite
+
+- read whole file; draft from facts, not sentences
+- group by goals and constraints    /leave room for judgment
+- avoid tacked-on clauses and blanket mandates
+- verbose neighbors: rewrite too, never imitate
+- each fact once; one home per rule, link elsewhere
+- cut: synonym triads, repeated emphasis, narrow example lists
+- MUST draft full file in temp; keep original outside Slopometer's review folder
+- next turn, before editing or showing: MUST reread draft and full guide, redraft    /LLMs can't redraft in-head
+- check draft: `slopometer.rewrite` → `await rewrite_review(draft, template=prompt('llm'), earlier=original)`; pyskill: `mod_only=True`
+- fix real `? lost:` findings. Compare every section yourself, even unflagged    /models miss shifts in meaning
+- watch for: default made absolute, examples taken as exhaustive, instruction demoted to `/why`
 '''
 
 __all__ = []
