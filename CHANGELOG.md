@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.7
+
+### New Features
+
+- Simplify coding guidance and strengthen whole-file rewriting
+
+
 ## 0.1.6
 
 ### New Features
